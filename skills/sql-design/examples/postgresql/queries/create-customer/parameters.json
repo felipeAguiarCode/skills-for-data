@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "dialect": "postgresql",
+  "style": "positional",
+  "parameters": [
+    {
+      "position": 1,
+      "name": "tenant_id",
+      "sqlType": "UUID",
+      "required": true,
+      "nullable": false,
+      "description": "Tenant ao qual a operação está restrita.",
+      "example": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "position": 2,
+      "name": "email",
+      "sqlType": "TEXT",
+      "required": true,
+      "nullable": false,
+      "description": "E-mail validado pela aplicação. Unicidade usa a semântica TEXT do esquema.",
+      "example": "ana@example.invalid"
+    }
+  ]
+}

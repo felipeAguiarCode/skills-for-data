@@ -1,0 +1,19 @@
+{
+  "name": "sql-design-skill",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ground natural-language SQL queries in local schema files.",
+  "engines": { "node": ">=20.0.0" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "test:examples": "node --test tests/examples.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.19.19",
+    "esbuild": "0.28.0",
+    "typescript": "5.9.3"
+  }
+}

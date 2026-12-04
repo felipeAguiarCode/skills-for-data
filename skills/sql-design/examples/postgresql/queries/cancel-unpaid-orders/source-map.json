@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "dialect": "postgresql",
+  "schemaMode": "snapshot",
+  "sources": [
+    {
+      "path": "schema.sql",
+      "sha256": "32926a09ed0ab0e97829a18a307e10ee7a24051824fb68d68847c14833ea8819"
+    }
+  ],
+  "entities": [
+    {
+      "name": "sales.orders",
+      "source": "schema.sql",
+      "startLine": 28,
+      "endLine": 39,
+      "columns": [
+        "tenant_id",
+        "id",
+        "status",
+        "created_at",
+        "updated_at"
+      ]
+    },
+    {
+      "name": "sales.payments",
+      "source": "schema.sql",
+      "startLine": 53,
+      "endLine": 62,
+      "columns": [
+        "tenant_id",
+        "order_id",
+        "status"
+      ]
+    }
+  ],
+  "relationships": [
+    {
+      "from": "sales.payments",
+      "to": "sales.orders",
+      "basis": "foreign_key",
+      "explanation": "tenant_id, order_id → tenant_id, id"
+    }
+  ],
+  "assumptions": [
+    "Snapshot didático em examples/postgresql/schema; paths são relativos a esse diretório.",
+    "Regras de negócio correspondem ao pedido explícito em request.md."
+  ],
+  "unresolved": []
+}

@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "kind": "sql-query-review",
+  "dialect": "postgresql",
+  "sqlSha256": "d6cba45915a50a7e8ae54ef128f0f1a2288edf6804b22778a50b05dca776458f",
+  "status": "review_required",
+  "notExecuted": true,
+  "method": "offline-lexical",
+  "errors": 0,
+  "warnings": 0,
+  "issues": [
+    {
+      "code": "CATALOG_SOURCE_UNVERIFIED",
+      "severity": "info",
+      "message": "Referências foram comparadas com o índice fornecido. Use verify-sources para conferir os hashes; a existência real no banco não foi verificada."
+    }
+  ],
+  "statements": [
+    {
+      "ordinal": 1,
+      "kind": "SELECT",
+      "startLine": 1,
+      "endLine": 3,
+      "mutates": false
+    }
+  ],
+  "parameters": [
+    {
+      "placeholder": "$1",
+      "occurrences": 1
+    },
+    {
+      "placeholder": "$2",
+      "occurrences": 1
+    }
+  ],
+  "limitations": [
+    "Revisão lexical offline: não executa SQL e não comprova sintaxe, plano, resultado, permissões ou compatibilidade com uma versão do servidor.",
+    "A presença de WHERE não comprova seletividade, isolamento de tenant ou equivalência com uma consulta de prévia. Revise valores, joins e cardinalidade.",
+    "O catálogo é um índice parcial de fontes; não resolve migrations, search_path, collation, objetos temporários, views dinâmicas ou todas as referências de coluna.",
+    "SELECT pode chamar funções com efeitos; triggers, procedures e efeitos externos não são determinados por esta análise.",
+    "Metadados de parâmetros documentam bindings esperados. Exemplos não são valores executados, e tipos SQL não são verificados contra um banco."
+  ]
+}

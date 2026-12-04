@@ -1,0 +1,15 @@
+{
+  "tool": "database-design",
+  "reportVersion": 1,
+  "valid": true,
+  "dialect": "postgresql",
+  "project": {
+    "id": "project_music",
+    "name": "Musicbox",
+    "tables": 6,
+    "relations": 6
+  },
+  "errors": 0,
+  "warnings": 0,
+  "issues": []
+}

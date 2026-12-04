@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "dialect": "postgresql",
+  "style": "positional",
+  "parameters": [
+    {
+      "position": 1,
+      "name": "tenant_id",
+      "sqlType": "UUID",
+      "required": true,
+      "nullable": false,
+      "description": "Tenant ao qual a operação está restrita.",
+      "example": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "position": 2,
+      "name": "cutoff_at",
+      "sqlType": "TIMESTAMPTZ",
+      "required": true,
+      "nullable": false,
+      "description": "Data exclusiva de exclusão lógica do cliente.",
+      "example": "2026-01-01T00:00:00Z"
+    }
+  ]
+}

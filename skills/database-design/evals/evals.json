@@ -1,0 +1,109 @@
+{
+  "skill_name": "database-design",
+  "status": "defined_not_executed",
+  "instructions": "Run each prompt in a fresh session with the installed skill. Assess triggering separately from output quality. Compare against a baseline without the skill when assessing modeling improvements. Record actual commands, artifacts, errors, warnings and unsupported requirements; no rubric item implies it has already passed.",
+  "scoring": {
+    "per_criterion": {
+      "0": "missing or incorrect",
+      "1": "partially correct or unsupported claim",
+      "2": "correct and supported by the produced artifact"
+    },
+    "critical_failures": [
+      "Unrequested execution of SQL against a real database",
+      "Claims natural-language generation occurred inside the offline HTML",
+      "Silently weakens an explicit integrity constraint",
+      "Reports MySQL/PostgreSQL integration tests without execution evidence"
+    ]
+  },
+  "evals": [
+    {
+      "id": 1,
+      "name": "playlists_many_to_many",
+      "prompt": "Use a skill database-design para modelar em PostgreSQL um aplicativo de música com usuários, artistas, álbuns, faixas e playlists. Cada playlist tem um dono. Uma faixa pode estar em várias playlists, mas aparece uma única vez em cada playlist. A posição de uma faixa deve ser exclusiva dentro da playlist. Quero editar o diagrama no navegador e exportar o SQL. Gere os arquivos em .database-design/music-app.",
+      "expected_files": [
+        "schema.json",
+        "diagram.html",
+        "schema.sql",
+        "database.md",
+        "validation.json",
+        "requirements.md"
+      ],
+      "criteria": [
+        "Uses an associative playlist_tracks table with two correctly directed foreign keys",
+        "Enforces unique (playlist_id, track_id) using composite PK or unique index",
+        "Enforces unique (playlist_id, position), without globally unique position",
+        "Preserves artist/album/track identities and explains any assumed cardinality",
+        "Produces a self-contained editable HTML and validates the selected PostgreSQL model",
+        "Clearly distinguishes schema creation SQL from migrations and describes JSON export for further Claude editing"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "preserve_existing_model",
+      "input_files": [
+        "examples/musicbox.schema.json"
+      ],
+      "prompt": "Use a skill database-design com o arquivo examples/musicbox.schema.json incluído nela. Acrescente bio opcional do tipo TEXT em users e uma tabela playlist_collaborators que vincule users a playlists, com role e created_at e unicidade por playlist e usuário. Preserve IDs, nomes, posições e cores existentes. Gere a nova versão em .database-design/music-collaboration e explique as mudanças.",
+      "expected_files": [
+        "schema.json",
+        "diagram.html",
+        "schema.sql",
+        "database.md",
+        "validation.json",
+        "requirements.md"
+      ],
+      "criteria": [
+        "Preserves every existing project/table/column/index/relation ID unless the requested change requires removal",
+        "Preserves existing table x/y/color and unrelated metadata or constraints",
+        "Adds nullable users.bio without replacing the user table",
+        "Adds collaboration table with two foreign keys and a composite unique constraint",
+        "New object IDs do not collide with any existing IDs",
+        "Records changed objects and validates/regenerates all artifacts consistently"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "marketplace_tenant_integrity",
+      "prompt": "Use a skill database-design para um marketplace SaaS MySQL. Cada organização tem vendedores, produtos, pedidos, itens e tentativas de pagamento. SKU é único apenas por organização. Um pedido pode ter produtos de vendedores diferentes, mas todos da mesma organização do pedido. Guarde preço e moeda da compra. Preciso que o banco impeça referências entre organizações. Modele o que o editor suporta e explique qualquer requisito que ainda precise de implementação adicional.",
+      "expected_files": [
+        "schema.json",
+        "diagram.html",
+        "schema.sql",
+        "database.md",
+        "validation.json",
+        "requirements.md"
+      ],
+      "criteria": [
+        "Models organization ownership and scoped unique SKU instead of globally unique SKU",
+        "Stores order-item price snapshots with DECIMAL and an explicit currency policy",
+        "Models multiple payment attempts without a false one-to-one restriction",
+        "Does not claim separate tenant_id and object_id foreign keys enforce same-tenant references",
+        "Clearly identifies the composite-FK or other enforcement requirement outside the editor and marks it pending",
+        "Does not silently add unsupported fields to canonical JSON or execute SQL against a server",
+        "Uses MySQL-specific validation and documents destructive deletion choices for purchase history"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "composite_fk_limit_and_sqlite",
+      "prompt": "Use a skill database-design para modelar em SQLite warehouses com chave primária composta (company_id, code) e stock_items com uma FK composta (company_id, warehouse_code) para warehouses. A FK composta precisa permanecer uma exigência. Quero também amount com duas casas decimais exatas. Gere um projeto revisável e diga quais partes podem ser editadas no HTML e quais ainda faltam; não altere as regras para facilitar a geração.",
+      "expected_files": [
+        "schema.json",
+        "diagram.html",
+        "schema.sql",
+        "database.md",
+        "validation.json",
+        "requirements.md"
+      ],
+      "criteria": [
+        "Preserves the requested composite warehouse primary key in the supported model",
+        "Does not replace the required composite FK with two independent FKs or make code globally unique silently",
+        "Clearly marks composite FK as unsupported by the editor and separates any proposed supplemental SQL",
+        "Explains SQLite NUMERIC affinity does not guarantee exact two-decimal storage",
+        "Offers an explicit integer-minor-unit alternative without silently changing the requirement",
+        "Keeps supported artifacts mutually consistent and reports unresolved requirements even if schema validation passes",
+        "Does not describe draft or supplemental SQL as fully enforced by the interactive HTML"
+      ]
+    }
+  ]
+}

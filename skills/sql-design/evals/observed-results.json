@@ -1,0 +1,75 @@
+{
+  "database": "SQLite :memory:",
+  "sqliteVersion": "3.53.1",
+  "nativeClaudeCode": false,
+  "results": [
+    {
+      "case": "fresh-select",
+      "querySha256": "bec60fbeab41bd2d6e17b44061f7cf0328aed1fef0252c1c0d43e3be5b884fc8",
+      "passed": true,
+      "observedRows": [
+        [
+          "A",
+          "x",
+          "Alpha",
+          2,
+          15000,
+          12500
+        ],
+        [
+          "A",
+          "y",
+          "Beta",
+          1,
+          7000,
+          0
+        ]
+      ],
+      "checks": [
+        "tenant",
+        "fanout",
+        "equal-refunds",
+        "no-capture",
+        "archived-account",
+        "status",
+        "currency",
+        "half-open-interval"
+      ]
+    },
+    {
+      "case": "fresh-delete",
+      "querySha256": "47624426d51250e93b15960ae36f24b94a8b9b6e05c473aaaf4f1b25551b33ec",
+      "passed": true,
+      "eligibleBefore": 1,
+      "remainingKeys": [
+        [
+          "A",
+          "active"
+        ],
+        [
+          "A",
+          "archived-child"
+        ],
+        [
+          "A",
+          "edge"
+        ],
+        [
+          "A",
+          "used"
+        ],
+        [
+          "B",
+          "empty"
+        ]
+      ],
+      "checks": [
+        "tenant",
+        "nullable-child-key",
+        "archived-child",
+        "exclusive-cutoff",
+        "preview-matches-write"
+      ]
+    }
+  ]
+}

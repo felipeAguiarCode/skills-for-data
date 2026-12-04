@@ -1,0 +1,14 @@
+interface:
+  display_name: SQL Design
+  short_description: Queries SQL a partir do seu esquema e linguagem natural
+  default_prompt: Use $sql-design para ler meu esquema SQL e gerar queries a partir
+    dos meus requisitos.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

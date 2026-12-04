@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sql-design/parameters.schema.json",
+  "title": "SQL Design parameter manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "dialect",
+    "style",
+    "parameters"
+  ],
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "dialect": {
+      "enum": [
+        "postgresql",
+        "mysql",
+        "sqlite",
+        "sqlserver"
+      ]
+    },
+    "style": {
+      "enum": [
+        "positional",
+        "named"
+      ]
+    },
+    "parameters": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sqlType",
+          "required",
+          "nullable",
+          "description"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+            "maxLength": 128
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "sqlType": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "nullable": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "example": {
+            "type": [
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "positional"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameters": {
+            "items": {
+              "required": [
+                "position"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "style": {
+            "const": "named"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "parameters": {
+            "items": {
+              "required": [
+                "name"
+              ],
+              "not": {
+                "required": [
+                  "position"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

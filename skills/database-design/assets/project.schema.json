@@ -1,0 +1,288 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:database-design:project:v1",
+  "title": "Database Design — canonical project v1",
+  "description": "Complete normalized interchange model. Semantic validation of SQL names, global IDs, references and dialect constraints is performed by the bundled CLI. Empty tables/columns may represent drafts but cannot produce SQL.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^[^\\u0000]*$",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 16000,
+      "pattern": "^[^\\u0000]*$"
+    },
+    "dialect": {
+      "enum": [
+        "postgresql",
+        "mysql",
+        "sqlite"
+      ]
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/table"
+      },
+      "maxItems": 120
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relation"
+      },
+      "maxItems": 600
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "maxLength": 80
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "name",
+    "description",
+    "dialect",
+    "tables",
+    "relations",
+    "updatedAt"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^\\S(?:[^\\u0000]*\\S)?$",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "maxLength": 160,
+      "pattern": "^[^\\u0000]*$"
+    },
+    "referenceAction": {
+      "enum": [
+        "NO ACTION",
+        "RESTRICT",
+        "CASCADE",
+        "SET NULL"
+      ]
+    },
+    "column": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "type": {
+          "enum": [
+            "UUID",
+            "VARCHAR",
+            "CHAR",
+            "TEXT",
+            "INTEGER",
+            "SMALLINT",
+            "BIGINT",
+            "DECIMAL",
+            "REAL",
+            "DOUBLE",
+            "BOOLEAN",
+            "DATE",
+            "TIME",
+            "TIMESTAMP",
+            "TIMESTAMPTZ",
+            "JSON",
+            "BLOB"
+          ]
+        },
+        "length": {
+          "type": "string",
+          "maxLength": 40,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "primaryKey": {
+          "type": "boolean"
+        },
+        "unique": {
+          "type": "boolean"
+        },
+        "nullable": {
+          "type": "boolean"
+        },
+        "autoIncrement": {
+          "type": "boolean"
+        },
+        "defaultValue": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[^\\u0000]*$"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "length",
+        "primaryKey",
+        "unique",
+        "nullable",
+        "autoIncrement",
+        "defaultValue",
+        "comment"
+      ]
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 160,
+          "uniqueItems": true
+        },
+        "unique": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "columns",
+        "unique"
+      ]
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 4000,
+          "pattern": "^[^\\u0000]*$"
+        },
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "x": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "y": {
+          "type": "number",
+          "minimum": -100000,
+          "maximum": 100000
+        },
+        "columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          },
+          "maxItems": 160
+        },
+        "indexes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/index"
+          },
+          "maxItems": 80
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "comment",
+        "color",
+        "x",
+        "y",
+        "columns",
+        "indexes"
+      ]
+    },
+    "relation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "$ref": "#/$defs/name"
+        },
+        "fromTableId": {
+          "$ref": "#/$defs/id"
+        },
+        "fromColumnId": {
+          "$ref": "#/$defs/id"
+        },
+        "toTableId": {
+          "$ref": "#/$defs/id"
+        },
+        "toColumnId": {
+          "$ref": "#/$defs/id"
+        },
+        "onDelete": {
+          "$ref": "#/$defs/referenceAction"
+        },
+        "onUpdate": {
+          "$ref": "#/$defs/referenceAction"
+        },
+        "kind": {
+          "enum": [
+            "one-to-many",
+            "one-to-one"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fromTableId",
+        "fromColumnId",
+        "toTableId",
+        "toColumnId",
+        "onDelete",
+        "onUpdate",
+        "kind"
+      ]
+    }
+  }
+}

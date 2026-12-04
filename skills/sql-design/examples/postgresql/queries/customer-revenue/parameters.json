@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "dialect": "postgresql",
+  "style": "positional",
+  "parameters": [
+    {
+      "position": 1,
+      "name": "tenant_id",
+      "sqlType": "UUID",
+      "required": true,
+      "nullable": false,
+      "description": "Tenant ao qual a operação está restrita.",
+      "example": "00000000-0000-4000-8000-000000000001"
+    },
+    {
+      "position": 2,
+      "name": "start_at",
+      "sqlType": "TIMESTAMPTZ",
+      "required": true,
+      "nullable": false,
+      "description": "Início inclusivo da criação dos pedidos, com offset explícito.",
+      "example": "2026-01-01T00:00:00Z"
+    },
+    {
+      "position": 3,
+      "name": "end_at",
+      "sqlType": "TIMESTAMPTZ",
+      "required": true,
+      "nullable": false,
+      "description": "Fim exclusivo; deve ser posterior a start_at.",
+      "example": "2026-02-01T00:00:00Z"
+    },
+    {
+      "position": 4,
+      "name": "currency",
+      "sqlType": "CHAR(3)",
+      "required": true,
+      "nullable": false,
+      "description": "Moeda dos pedidos; não há conversão de câmbio.",
+      "example": "BRL"
+    },
+    {
+      "position": 5,
+      "name": "row_limit",
+      "sqlType": "INTEGER",
+      "required": true,
+      "nullable": false,
+      "description": "Quantidade positiva de clientes pedida pelo usuário. Validar limite na aplicação.",
+      "example": 10
+    }
+  ]
+}

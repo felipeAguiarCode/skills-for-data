@@ -1,0 +1,38 @@
+'use client';
+import React from 'react';
+import {Code2,Copy,Download,FileCode2,CheckCircle2,AlertTriangle,Table2,GitBranch,Braces} from 'lucide-react';
+import type {Project,ValidationIssue} from '../schema-types';
+import {generateSQL,exportProjectMarkdown,getColumnSQLMetadata} from '../schema-engine';
+
+export function downloadText(text:string,name:string,type='text/plain;charset=utf-8'){
+  const url=URL.createObjectURL(new Blob([text],{type}));const link=document.createElement('a');link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+export async function copyText(text:string){
+  if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return;}
+  const el=document.createElement('textarea');el.value=text;el.style.position='fixed';el.style.opacity='0';document.body.appendChild(el);el.select();const okay=document.execCommand('copy');el.remove();if(!okay)throw new Error('Não foi possível acessar a área de transferência. Use o download.');
+}
+export const fileSlug=(name:string)=>name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9_-]+/g,'-').replace(/^-|-$/g,'')||'schema';
+function highlightLine(line:string){
+  if(line.trim().startsWith('--'))return <span className="syntax-comment">{line}</span>;
+  const parts=line.split(/("[^"]*(?:""[^"]*)*"|`[^`]*`|'(?:''|[^'])*'|\b(?:CREATE|TABLE|IF|NOT|EXISTS|PRIMARY|KEY|FOREIGN|REFERENCES|ON|DELETE|UPDATE|CASCADE|RESTRICT|NULL|DEFAULT|UNIQUE|INDEX|ALTER|ADD|CONSTRAINT|GENERATED|ALWAYS|AS|IDENTITY|AUTO_INCREMENT|AUTOINCREMENT|INTEGER|INT|BIGINT|VARCHAR|TEXT|BOOLEAN|TIMESTAMP|DATETIME|UUID|DECIMAL|NUMERIC|JSON|JSONB|DATE|BLOB|BYTEA|REAL|CHAR|PRAGMA|SET|TRUE|FALSE|CURRENT_TIMESTAMP|NO|ACTION|ENGINE|INNODB|CHARSET|BEGIN|COMMIT)\b|\b\d+\b)/gi);
+  return parts.map((p,i)=>/^['"]|^`/.test(p)?<span key={i} className={p[0]==="'"?'syntax-string':'syntax-name'}>{p}</span>:/^\d+$/.test(p)?<span key={i} className="syntax-number">{p}</span>:/^[A-Z_]+$/.test(p)?<span key={i} className="syntax-keyword">{p}</span>:<React.Fragment key={i}>{p}</React.Fragment>);
+}
+export default function SqlPanel({project,issues,onToast,onIssue}:{project:Project;issues:ValidationIssue[];onToast:(message:string)=>void;onIssue:(issue:ValidationIssue)=>void}){
+  const errors=issues.filter(i=>i.severity==='error');let sql='';let error='';try{sql=generateSQL(project);}catch(e){error=e instanceof Error?e.message:'Revise a estrutura do projeto.';}
+  const copy=async()=>{try{await copyText(sql);onToast('SQL copiado para a área de transferência.');}catch(e){onToast((e as Error).message);}};
+  return <section className="code-workspace"><div className="code-intro"><div className="code-heading-icon"><Code2 size={25}/></div><div><span className="eyebrow">DO DIAGRAMA PARA O CÓDIGO</span><h1>Seu banco, pronto para nascer.</h1><p>O SQL acompanha cada alteração do modelo.</p></div></div>
+    <div className="code-editor"><div className="code-editor-toolbar"><span><FileCode2 size={16}/>{fileSlug(project.name)}.sql<span className="dialect-tag">{project.dialect==='postgresql'?'PostgreSQL':project.dialect==='mysql'?'MySQL':'SQLite'}</span></span><div><button className="button subtle small" disabled={!!error} onClick={copy}><Copy size={14}/>Copiar</button><button className="button primary small" disabled={!!error} onClick={()=>{downloadText(sql,`${fileSlug(project.name)}.sql`);onToast('Arquivo SQL exportado.');}}><Download size={14}/>Baixar SQL</button></div></div>
+      {error?<div className="code-errors"><AlertTriangle size={30}/><h2>Vamos ajustar a estrutura primeiro.</h2><p>Resolva os erros abaixo para gerar um script consistente.</p>{errors.slice(0,16).map(issue=><button key={issue.id} onClick={()=>onIssue(issue)}>{issue.message}</button>)}{!errors.length&&<p>{error}</p>}</div>:<div className="code-lines" tabIndex={0} aria-label="SQL de criação do banco de dados">{sql.split('\n').map((line,index)=><div className="code-line" key={index}><span className="line-number" aria-hidden="true">{index+1}</span><code>{highlightLine(line)||' '}</code></div>)}</div>}
+      <div className="code-editor-footer"><span>{!error?<><CheckCircle2 size={13}/>Estrutura validada</>:<><AlertTriangle size={13}/>Ajustes necessários</>}</span><span>UTF-8<span>DDL · {sql.split('\n').length} linhas</span></span></div>
+    </div>
+    <div className="code-note"><Braces size={16}/><p>O script cria a estrutura completa, incluindo índices e chaves estrangeiras. Execute em um banco vazio. Alterações no diagrama não são migrações de um banco existente.</p></div>
+  </section>;
+}
+export function Documentation({project,onToast}:{project:Project;onToast:(text:string)=>void}){
+  const [raw,setRaw]=React.useState(false);const md=exportProjectMarkdown(project);
+  return <section className="documentation-view"><div className="documentation-heading"><div><span className="eyebrow">UMA FONTE DE VERDADE</span><h1>Documentação do esquema</h1><p>Um mapa legível de cada tabela, campo e relacionamento.</p></div><div className="documentation-actions"><button className={`button secondary ${raw?'selected':''}`} onClick={()=>setRaw(!raw)}><Code2 size={15}/>{raw?'Visualizar':'Markdown'}</button><button className="button secondary" onClick={()=>{downloadText(md,`${fileSlug(project.name)}.md`,'text/markdown;charset=utf-8');onToast('Documentação Markdown exportada.');}}><Download size={15}/>Exportar .md</button></div></div>
+  {raw?<pre className="markdown-source">{md}</pre>:<div className="documentation-content"><div className="documentation-cover"><div className="documentation-cover-icon"><Table2 size={27}/></div><h2>{project.name}</h2><p>{project.description||'Modelo relacional documentado no Schema Studio.'}</p><div className="documentation-metrics"><span><Table2 size={15}/>{project.tables.length} tabelas</span><span><GitBranch size={15}/>{project.relations.length} relações</span><span>{project.dialect==='postgresql'?'PostgreSQL':project.dialect==='mysql'?'MySQL':'SQLite'}</span></div></div>
+    {project.tables.map(table=><article key={table.id} className="documentation-table"><h3><span style={{background:table.color}}/>{table.name}</h3>{table.comment&&<p>{table.comment}</p>}<div className="documentation-table-scroll"><table><thead><tr><th>Campo</th><th>Tipo SQL</th><th>Restrições</th><th>Padrão SQL</th><th>Descrição</th></tr></thead><tbody>{table.columns.map(c=>{const metadata=getColumnSQLMetadata(c,project.dialect);return <tr key={c.id}><td><code>{c.name}</code></td><td><code>{metadata.type}</code></td><td>{[c.primaryKey&&'PK',(c.unique||project.relations.some(r=>r.fromTableId===table.id&&r.fromColumnId===c.id&&r.kind==='one-to-one'))&&'UNIQUE',!c.nullable&&'NOT NULL',c.autoIncrement&&'AUTO'].filter(Boolean).join(' · ')||'—'}</td><td title={metadata.defaultError}><code>{metadata.defaultError?`Inválido: ${metadata.canonicalDefault}`:metadata.defaultSQL||'—'}</code></td><td>{c.comment||'—'}</td></tr>;})}</tbody></table></div>{project.relations.filter(r=>r.fromTableId===table.id).map(r=>{const target=project.tables.find(t=>t.id===r.toTableId);return <div key={r.id} className="documentation-relation"><GitBranch size={14}/><code>{table.columns.find(c=>c.id===r.fromColumnId)?.name}</code><span>referencia</span><code>{target?.name}.{target?.columns.find(c=>c.id===r.toColumnId)?.name}</code><span>{r.kind==='one-to-many'?'N:1':'1:1'}</span></div>;})}{table.indexes.length>0&&<p className="documentation-indexes">Índices: {table.indexes.map(i=>`${i.name} (${i.columns.map(id=>table.columns.find(c=>c.id===id)?.name).join(', ')})${i.unique?' · único':''}`).join('; ')}</p>}</article>)}
+  </div>}
+  </section>;
+}

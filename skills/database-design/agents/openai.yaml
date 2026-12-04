@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database Design"
+  short_description: "Modelagem visual de bancos, HTML editável e SQL"
+  default_prompt: "Use $database-design para modelar meu aplicativo e gerar um diagrama HTML editável, SQL e documentação."

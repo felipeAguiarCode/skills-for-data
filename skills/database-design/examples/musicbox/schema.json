@@ -1,0 +1,526 @@
+{
+  "version": 1,
+  "id": "project_music",
+  "name": "Musicbox",
+  "description": "Uma plataforma de música com usuários, playlists, artistas, álbuns e faixas. Cada usuário cria playlists e organiza suas músicas favoritas.",
+  "dialect": "postgresql",
+  "tables": [
+    {
+      "id": "table_users",
+      "name": "users",
+      "comment": "Pessoas que criam e organizam suas playlists.",
+      "color": "#ed9365",
+      "x": 20,
+      "y": 20,
+      "columns": [
+        {
+          "id": "users_id",
+          "name": "id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "gen_random_uuid()",
+          "comment": ""
+        },
+        {
+          "id": "users_name",
+          "name": "name",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "users_email",
+          "name": "email",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": true,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "users_avatar_url",
+          "name": "avatar_url",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "users_created_at",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "CURRENT_TIMESTAMP",
+          "comment": ""
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "id": "table_playlists",
+      "name": "playlists",
+      "comment": "Coleções de músicas criadas pelos usuários.",
+      "color": "#a99bea",
+      "x": 420,
+      "y": 20,
+      "columns": [
+        {
+          "id": "playlists_id",
+          "name": "id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "gen_random_uuid()",
+          "comment": ""
+        },
+        {
+          "id": "playlists_user_id",
+          "name": "user_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "playlists_name",
+          "name": "name",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "playlists_description",
+          "name": "description",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "playlists_is_public",
+          "name": "is_public",
+          "type": "BOOLEAN",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "true",
+          "comment": ""
+        },
+        {
+          "id": "playlists_created_at",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "CURRENT_TIMESTAMP",
+          "comment": ""
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "id": "table_playlist_tracks",
+      "name": "playlist_tracks",
+      "comment": "Tabela intermediária que organiza as músicas de cada playlist.",
+      "color": "#68b8d0",
+      "x": 820,
+      "y": 20,
+      "columns": [
+        {
+          "id": "playlist_tracks_playlist_id",
+          "name": "playlist_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "playlist_tracks_track_id",
+          "name": "track_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "playlist_tracks_position",
+          "name": "position",
+          "type": "INTEGER",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "0",
+          "comment": ""
+        },
+        {
+          "id": "playlist_tracks_added_at",
+          "name": "added_at",
+          "type": "TIMESTAMP",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "CURRENT_TIMESTAMP",
+          "comment": ""
+        }
+      ],
+      "indexes": [
+        {
+          "id": "index_playlist_tracks_order",
+          "name": "uq_playlist_tracks_position",
+          "columns": [
+            "playlist_tracks_playlist_id",
+            "playlist_tracks_position"
+          ],
+          "unique": true
+        }
+      ]
+    },
+    {
+      "id": "table_artists",
+      "name": "artists",
+      "comment": "Artistas responsáveis pelos álbuns e pelas faixas.",
+      "color": "#ddb868",
+      "x": 20,
+      "y": 410,
+      "columns": [
+        {
+          "id": "artists_id",
+          "name": "id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "gen_random_uuid()",
+          "comment": ""
+        },
+        {
+          "id": "artists_name",
+          "name": "name",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "artists_bio",
+          "name": "bio",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "artists_image_url",
+          "name": "image_url",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "id": "table_albums",
+      "name": "albums",
+      "comment": "Álbuns publicados por cada artista.",
+      "color": "#84b991",
+      "x": 420,
+      "y": 420,
+      "columns": [
+        {
+          "id": "albums_id",
+          "name": "id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "gen_random_uuid()",
+          "comment": ""
+        },
+        {
+          "id": "albums_artist_id",
+          "name": "artist_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "albums_title",
+          "name": "title",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "albums_release_date",
+          "name": "release_date",
+          "type": "DATE",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "albums_cover_url",
+          "name": "cover_url",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": true,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        }
+      ],
+      "indexes": []
+    },
+    {
+      "id": "table_tracks",
+      "name": "tracks",
+      "comment": "Catálogo de músicas disponíveis.",
+      "color": "#d58db9",
+      "x": 820,
+      "y": 380,
+      "columns": [
+        {
+          "id": "tracks_id",
+          "name": "id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": true,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "gen_random_uuid()",
+          "comment": ""
+        },
+        {
+          "id": "tracks_album_id",
+          "name": "album_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "tracks_artist_id",
+          "name": "artist_id",
+          "type": "UUID",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "tracks_title",
+          "name": "title",
+          "type": "VARCHAR",
+          "length": "255",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "tracks_duration_seconds",
+          "name": "duration_seconds",
+          "type": "INTEGER",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "tracks_audio_url",
+          "name": "audio_url",
+          "type": "TEXT",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "",
+          "comment": ""
+        },
+        {
+          "id": "tracks_created_at",
+          "name": "created_at",
+          "type": "TIMESTAMP",
+          "length": "",
+          "primaryKey": false,
+          "unique": false,
+          "nullable": false,
+          "autoIncrement": false,
+          "defaultValue": "CURRENT_TIMESTAMP",
+          "comment": ""
+        }
+      ],
+      "indexes": []
+    }
+  ],
+  "relations": [
+    {
+      "id": "relation_playlists_user_id",
+      "name": "fk_playlists_user_id",
+      "fromTableId": "table_playlists",
+      "fromColumnId": "playlists_user_id",
+      "toTableId": "table_users",
+      "toColumnId": "users_id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    },
+    {
+      "id": "relation_playlist_tracks_playlist_id",
+      "name": "fk_playlist_tracks_playlist_id",
+      "fromTableId": "table_playlist_tracks",
+      "fromColumnId": "playlist_tracks_playlist_id",
+      "toTableId": "table_playlists",
+      "toColumnId": "playlists_id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    },
+    {
+      "id": "relation_playlist_tracks_track_id",
+      "name": "fk_playlist_tracks_track_id",
+      "fromTableId": "table_playlist_tracks",
+      "fromColumnId": "playlist_tracks_track_id",
+      "toTableId": "table_tracks",
+      "toColumnId": "tracks_id",
+      "onDelete": "CASCADE",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    },
+    {
+      "id": "relation_albums_artist_id",
+      "name": "fk_albums_artist_id",
+      "fromTableId": "table_albums",
+      "fromColumnId": "albums_artist_id",
+      "toTableId": "table_artists",
+      "toColumnId": "artists_id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    },
+    {
+      "id": "relation_tracks_album_id",
+      "name": "fk_tracks_album_id",
+      "fromTableId": "table_tracks",
+      "fromColumnId": "tracks_album_id",
+      "toTableId": "table_albums",
+      "toColumnId": "albums_id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    },
+    {
+      "id": "relation_tracks_artist_id",
+      "name": "fk_tracks_artist_id",
+      "fromTableId": "table_tracks",
+      "fromColumnId": "tracks_artist_id",
+      "toTableId": "table_artists",
+      "toColumnId": "artists_id",
+      "onDelete": "RESTRICT",
+      "onUpdate": "CASCADE",
+      "kind": "one-to-many"
+    }
+  ],
+  "updatedAt": "2026-12-01T22:36:36.790Z"
+}

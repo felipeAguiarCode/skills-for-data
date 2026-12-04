@@ -1,0 +1,8 @@
+DELETE FROM customers AS c
+WHERE c.tenant_id = :tenant_id
+  AND c.deleted_at < :cutoff_at
+  AND NOT EXISTS (
+      SELECT 1 FROM orders AS o
+      WHERE o.tenant_id = c.tenant_id AND o.customer_id = c.id
+  )
+RETURNING tenant_id, id, email;

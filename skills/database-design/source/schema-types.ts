@@ -1,0 +1,10 @@
+export type Dialect = 'postgresql' | 'mysql' | 'sqlite';
+export type ReferenceAction = 'NO ACTION' | 'RESTRICT' | 'CASCADE' | 'SET NULL';
+export type Column = { id: string; name: string; type: string; length: string; primaryKey: boolean; unique: boolean; nullable: boolean; autoIncrement: boolean; defaultValue: string; comment: string };
+export type TableIndex = { id: string; name: string; columns: string[]; unique: boolean };
+export type Table = { id: string; name: string; comment: string; color: string; x: number; y: number; columns: Column[]; indexes: TableIndex[] };
+export type Relation = { id: string; name: string; fromTableId: string; fromColumnId: string; toTableId: string; toColumnId: string; onDelete: ReferenceAction; onUpdate: ReferenceAction; kind: 'one-to-many' | 'one-to-one' };
+export type Project = { version: 1; id: string; name: string; description: string; dialect: Dialect; tables: Table[]; relations: Relation[]; updatedAt: string };
+export type ValidationIssue = { id: string; severity: 'error' | 'warning'; message: string; tableId?: string; columnId?: string; relationId?: string };
+export type Template = 'music' | 'commerce' | 'saas' | 'blank';
+export type Interpretation = { project: Project; summary: string; warnings: string[] };
